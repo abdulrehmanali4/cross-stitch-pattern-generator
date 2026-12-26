@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data: blob:; media-src blob:; font-src data:; connect-src 'none'">
+    <title>Stitch Studio · Offline</title>
+    <link rel="stylesheet" href="src/style.css">
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>✣ Stitch Studio</h1>
+        <p>Turn your artwork into something handmade.</p>
+      </div>
+      <span class="offline">● 100% offline · Images stay on your device</span>
+    </header>
+    <main>
+      <aside>
+        <section>
+          <span class="step">01 / YOUR ARTWORK</span>
+          <h2>Start with an image</h2>
+          <div class="drop" id="drop">
+            <img id="original" alt="Source artwork preview">
+            <strong id="sourceLabel">Drop a PNG, JPG or WebP</strong>
+            <input id="image" type="file" accept="image/png,image/jpeg,image/webp" aria-label="Upload image">
+          </div>
+          <label for="title">Product title (shown in PDF)</label>
+          <input id="title" data-setting maxlength="100" value="My Cross Stitch Pattern">
+          <details>
+            <summary class="note">Crop &amp; rotate source</summary>
+            <div class="row">
+              <div>
+                <label for="left">Left %</label>
+                <input id="left" data-setting type="number" min="0" max="45" value="0">
+              </div>
+              <div>
+                <label for="right">Right %</label>
+                <input id="right" data-setting type="number" min="0" max="45" value="0">
+              </div>
+            </div>
+            <div class="row">
+              <div>
+                <label for="top">Top %</label>
+                <input id="top" data-setting type="number" min="0" max="45" value="0">
+              </div>
+              <div>
+                <label for="bottom">Bottom %</label>
+                <input id="bottom" data-setting type="number" min="0" max="45" value="0">
+              </div>
+            </div>
+            <label for="rotation">Rotation</label>
+            <select id="rotation" data-setting>
+              <option>0</option>
+              <option>90</option>
+              <option>180</option>
+              <option>270</option>
+            </select>
+          </details>
+        </section>
+        <section>
+          <span class="step">02 / CONVERSION</span>
+          <h2>Build your stitch grid</h2>
+          <label for="size">Longest side · stitches (16–300)</label>
+          <input id="size" data-setting type="number" min="16" max="300" value="80">
+          <p class="note">Aspect ratio is preserved. More stitches keep more detail, but make a larger project.</p>
+          <label for="colors">Maximum thread colors (2–32)</label>
+          <input id="colors" data-setting type="number" min="2" max="32" value="12">
+          <label for="sampling">Image sampling</label>
+          <select id="sampling" data-setting>
+            <option value="smooth">Smooth · photos &amp; illustrations</option>
+            <option value="pixel">Sharp · pixel artwork</option>
+          </select>
+          <label for="background">Background removal</label>
+          <select id="background" data-setting>
+            <option value="keep">Keep all colors</option>
+            <option value="edge">Remove from edges</option>
+            <option value="all">Remove everywhere</option>
+          </select>
+          <div class="row">
+            <div>
+              <label for="bgcolor">Remove color</label>
+              <input id="bgcolor" data-setting type="color" value="#ffffff">
+            </div>
+            <div>
+              <label for="tolerance">Tolerance</label>
+              <input id="tolerance" data-setting type="number" min="0" max="160" value="35">
+            </div>
+          </div>
+          <button id="convert" class="wide primary">Convert image →</button>
+          <p class="note">Changes above apply when you convert. Converting again replaces manual edits.</p>
+        </section>
+        <section>
+          <span class="step">03 / FABRIC</span>
+          <h2>Size &amp; finishing</h2>
+          <div class="row">
+            <div>
+              <label for="count">Fabric count / inch</label>
+              <input id="count" data-setting type="number" min="6" max="40" value="14">
+            </div>
+            <div>
+              <label for="over">Stitch over</label>
+              <select id="over" data-setting>
+                <option value="1">1 · Aida</option>
+                <option value="2">2 · linen / evenweave</option>
+              </select>
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label for="strands">Floss strands</label>
+              <input id="strands" data-setting type="number" min="1" max="6" value="2">
+            </div>
+            <div>
+              <label for="margin">Margin / side (in)</label>
+              <input id="margin" data-setting type="number" min="0" max="6" step=".25" value="3">
+            </div>
+          </div>
+          <p class="note">Changing fabric affects finished size, not stitch count.</p>
+        </section>
+      </aside>
+      <div class="workspace">
+        <div class="status" id="status" role="status" aria-live="polite">Ready to create.</div>
+        <section>
+          <span class="step">THE DESIGN TABLE</span>
+          <h2>Your pattern, stitch by stitch</h2>
+          <div id="metrics"></div>
+          <div id="dimensions"></div>
+          <div class="toolbar">
+            <select id="view" aria-label="Chart view">
+              <option value="symbols">Color + symbols</option>
+              <option value="bw">Black &amp; white symbols</option>
+              <option value="stitches">Stitched preview</option>
+              <option value="color">Color blocks</option>
+            </select>
+            <select id="zoom" aria-label="Zoom">
+              <option value="6">Small</option>
+              <option value="10" selected>Medium</option>
+              <option value="16">Large</option>
+              <option value="24">Extra large</option>
+            </select>
+            <select id="tool" aria-label="Editing tool">
+              <option value="inspect">View only</option>
+              <option value="paint">Paint</option>
+              <option value="erase">Erase</option>
+              <option value="fill">Flood fill</option>
+              <option value="pick">Pick thread</option>
+            </select>
+            <button id="undo">Undo</button>
+            <button id="redo">Redo</button>
+          </div>
+          <div class="viewport">
+            <div id="start">
+              <canvas id="blossom" width="240" height="240" aria-label="Pink flower"></canvas>
+              <button class="primary" id="sample">Try the flower sample</button>
+              <p>Or choose your own image and select Convert image.</p>
+            </div>
+            <canvas id="chart" hidden aria-label="Editable cross-stitch chart"></canvas>
+          </div>
+          <div class="toolbar">
+            <button id="clean">Clean isolated stitches</button>
+            <span class="note" id="selected"></span>
+          </div>
+          <p class="note">Select a thread on the right, choose Paint, then drag across the grid. Cleanup replaces isolated stitches only when at least 3 neighbors share a color. Review details afterward.</p>
+        </section>
+        <section id="mediaPanel">
+          <span class="step">05 / FINISHED ARTWORK &amp; VIDEO</span>
+          <h2>Bring your stitches to life</h2>
+          <p class="note">Render your actual chart as raised threads on woven fabric. No grid or symbols. This is a digital stitched mockup, not a photo of a sewn sample.</p>
+          <div class="row">
+            <div>
+              <label for="clothColor">Fabric color</label>
+              <input id="clothColor" data-setting type="color" value="#eee0c6">
+            </div>
+            <div>
+              <label for="frameStyle">Frame</label>
+              <select id="frameStyle" data-setting>
+                <option value="wood">Warm wood</option>
+                <option value="dark">Dark wood</option>
+                <option value="none">No frame</option>
+              </select>
+            </div>
+            <div>
+              <label for="mediaRatio">Shape</label>
+              <select id="mediaRatio" data-setting>
+                <option value="square">Square · 1:1</option>
+                <option value="portrait">Portrait · 4:5</option>
+              </select>
+            </div>
+          </div>
+          <canvas id="artwork" width="720" height="720" aria-label="Finished cross-stitch artwork preview" style="width:100%;height:auto;box-shadow:none;border-radius:7px;margin-top:16px;background:#eee0c6"></canvas>
+          <div class="row">
+            <div>
+              <label for="pngSize">Image longest side</label>
+              <select id="pngSize" data-setting>
+                <option value="2000">2000 px</option>
+                <option value="3000">3000 px</option>
+                <option value="1080">1080 px</option>
+              </select>
+            </div>
+            <button id="finishedPreview">Refresh finished preview</button>
+            <button id="finalPNG" class="primary" data-export>Download finished PNG</button>
+          </div>
+          <h3>Video animation</h3>
+          <div class="row">
+            <div>
+              <label for="motion">Effect</label>
+              <select id="motion" data-setting>
+                <option value="rows">Stitch reveal · rows</option>
+                <option value="color">Stitch reveal · by color</option>
+                <option value="fade">Soft fade in</option>
+                <option value="zoom">Gentle zoom in</option>
+              </select>
+            </div>
+            <div>
+              <label for="duration">Duration (seconds)</label>
+              <input id="duration" data-setting type="number" min="4" max="30" value="8">
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label for="videoSize">Video longest side</label>
+              <select id="videoSize" data-setting>
+                <option value="1080">1080 px · 30 FPS target</option>
+                <option value="720">720 px · lighter export</option>
+              </select>
+            </div>
+            <div>
+              <label for="videoFormat">Video format</label>
+              <select id="videoFormat" data-setting>
+                <option value="auto">Auto · MP4 preferred</option>
+                <option value="mp4">MP4</option>
+                <option value="webm">WebM</option>
+              </select>
+            </div>
+          </div>
+          <p class="note" id="videoSupport"></p>
+          <div class="toolbar">
+            <button id="previewMotion">Play preview</button>
+            <button id="recordVideo" class="primary">Export video</button>
+            <button id="stopMedia" disabled>Stop / cancel</button>
+          </div>
+          <progress id="mediaProgress" value="0" max="1" style="width:100%;accent-color:#276551"></progress>
+          <p id="mediaStatus" role="status" class="note">Click Refresh finished preview to show your current pattern.</p>
+          <video id="videoResult" hidden controls playsinline style="width:100%;max-height:500px"></video>
+          <p class="note">Exports record locally in real time, with no audio. Keep this tab visible. Actual frame rate depends on your computer. Stitch reveals hold the complete design for the last 20% of the video. Refresh after editing your chart.</p>
+        </section>
+        <section class="help">
+          <details>
+            <summary>How to get a pattern worth stitching</summary>
+            <p>Start with clear artwork, preferably one object on a transparent background. A photograph of finished ornaments also contains shadows and texture; conversion cannot reconstruct the original chart.</p>
+            <p>Try 40–80 stitches for small motifs and 120–200 for more detailed artwork. These are starting points, not guarantees. Reduce colors and remove unwanted stitches before exporting. Test-stitch a sample before selling.</p>
+            <p>Each cell is one full cross. No fractional stitches, beads, backstitch, blends or embroidery-machine files are produced. PDF symbols are unique letters/numbers. Pattern Keeper compatibility is not claimed.</p>
+            <p>The bundled palette contains 454 DMC reference entries. RGB colors are approximate and may include older thread codes. Confirm shades and availability before preparing a commercial kit.</p>
+            <p>Size formula: inches = stitches × threads worked over ÷ fabric count. A 70-stitch motif on 14-count Aida is 5 inches wide; 28-count linen over 2 is the same size.</p>
+            <p>Research: <a href="https://www.dmc.com/CA/en/technique-cross-stitch-what-fabric" target="_blank" rel="noreferrer">DMC fabric guide</a> · <a href="https://www.stitchfiddle.com/en/help/1pej-wc93j/import-picture" target="_blank" rel="noreferrer">Image-to-chart guidance</a> · <a href="https://github.com/sharlagelfand/dmc" target="_blank" rel="noreferrer">DMC reference dataset</a>. Links need internet; this tool does not.</p>
+          </details>
+        </section>
+      </div>
+      <aside>
+        <section>
+          <span class="step">THREAD PALETTE</span>
+          <h2>Choose your next stitch</h2>
+          <div id="palette"></div>
+          <button id="merge" class="wide">Merge selected thread…</button>
+          <label for="newCode">Add DMC code from reference palette</label>
+          <div class="row">
+            <input id="newCode" placeholder="e.g. 310" maxlength="12">
+            <button id="addThread">Add</button>
+          </div>
+          <p class="note">Thread counts update as you edit. Unused threads are omitted from exports.</p>
+        </section>
+        <section class="export">
+          <span class="step">04 / TAKE IT WITH YOU</span>
+          <h2>Export your pattern</h2>
+          <label for="coverImage">PDF cover image</label>
+          <select id="coverImage" data-setting>
+            <option value="original">Original uploaded image</option>
+            <option value="stitched">Finished stitched preview</option>
+          </select>
+          <p class="note">The cover shows your original image without cropping, followed by instructions and pattern charts. Product title is set under Your artwork. Saved chart projects require the original image to be uploaded again for this cover option.</p>
+          <label for="colorCallouts">DMC labels on technical chart</label>
+          <select id="colorCallouts" data-setting>
+            <option value="on">Show in blank chart areas</option>
+            <option value="off">Thread key only</option>
+          </select>
+          <p class="note">Leader lines identify thread colors. Ignore them when stitching. Labels never cover stitch cells. Dense designs use the thread key when no label space is available.</p>
+          <label for="pdfStyle">PDF layout</label>
+          <select id="pdfStyle" data-setting>
+            <option value="reference">Classic booklet · reference style</option>
+            <option value="detailed">Detailed chart pack · original</option>
+          </select>
+          <label for="shopName">Shop name / footer (optional)</label>
+          <input id="shopName" data-setting maxlength="70" placeholder="Your shop name">
+          <p class="note">Classic booklet: cover, getting started and chart with thread key. Enlarged pages are added when needed for readability.</p>
+          <label for="paper">PDF paper</label>
+          <select id="paper" data-setting>
+            <option value="a4">A4</option>
+            <option value="letter">US Letter</option>
+          </select>
+          <label for="pdfmode">Chart pages</label>
+          <select id="pdfmode" data-setting>
+            <option value="both">Color + black &amp; white</option>
+            <option value="color" selected>Color only</option>
+            <option value="bw">Black &amp; white only</option>
+          </select>
+          <button id="pdf" class="primary" data-export disabled>Download PDF pattern</button>
+          <button id="png" data-export disabled>Download stitched preview PNG</button>
+          <button id="csv" data-export disabled>Download thread key CSV</button>
+          <button id="save" data-export disabled>Save editable project</button>
+          <label for="project">Open saved .stitch.json project</label>
+          <input id="project" type="file" accept=".json">
+          <p class="note">Save your project before closing. Project files contain the chart and settings, not the original photo. No account or automatic cloud save.</p>
+        </section>
+      </aside>
+    </main>
+    <footer>Stitch Studio · Offline edition · Full cross stitches · Local processing · No tracking</footer>
+    <dialog id="mergeDialog">
+      <h2>Merge selected thread</h2>
+      <p>Replace every stitch of the selected thread with:</p>
+      <select id="mergeTarget" aria-label="Merge target"></select>
+      <div class="toolbar">
+        <button id="mergeClose">Cancel</button>
+        <button id="mergeApply" class="primary">Merge stitches</button>
+      </div>
+    </dialog>
+    <script src="vendor/pdf-lib.min.js"></script>
+    <script src="src/threads.js"></script>
+    <script src="src/studio.js"></script>
+    <script src="src/artwork.js"></script>
+    <script src="src/booklet.js"></script>
+    <script src="src/sample.js"></script>
+  </body>
+</html>
